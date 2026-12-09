@@ -1,0 +1,45 @@
+
+name: Build Coffee Shop POS APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extract POS project
+        run: |
+          mkdir extracted
+          ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' -print -quit)
+          unzip -q "$ZIP_FILE" -d extracted
+
+      - name: Build APK
+        run: |
+          cd extracted/PalamiGoPOS-main
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CoffeeShopPOS-APK
+          path: extracted/PalamiGoPOS-main/app/build/outputs/apk/debug/app-debug.apk
