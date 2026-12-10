@@ -95,6 +95,20 @@ class MainActivity : AppCompatActivity() {
             cartAdapter.submitList(cart)
             binding.btnCheckout.isEnabled = cart.isNotEmpty()
             binding.btnCheckout.alpha = if (cart.isNotEmpty()) 1.0f else 0.55f
+
+            // Keep the cart hidden until the user opens it from the side tab.
+            binding.btnCartToggle.visibility =
+                if (cart.isNotEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+            binding.btnCartToggle.text = "Cart (${cart.sumOf { it.quantity }})"
+            if (cart.isEmpty()) {
+                binding.cartContainer.visibility = android.view.View.GONE
+            }
+        }
+
+        binding.btnCartToggle.setOnClickListener {
+            val opening = binding.cartContainer.visibility != android.view.View.VISIBLE
+            binding.cartContainer.visibility =
+                if (opening) android.view.View.VISIBLE else android.view.View.GONE
         }
 
         viewModel.totalAmount.observe(this) { total ->
